@@ -5,7 +5,7 @@
 - [x] ChatGPT 개발자 모드에서 연결할 공개 Streamable HTTP MCP 엔드포인트를 추가한다.
 - [x] 표준 `search`·`fetch`와 장 조회·랜덤 구절·오디오 조회 도구를 읽기 전용으로 구현한다.
 - [x] MCP 프로토콜·도구 스키마·대표 호출을 로컬과 운영 주소에서 검증한다.
-- [ ] Cloud Run 배포, ChatGPT 연결 안내, GitHub 초안 PR과 Actions를 갱신한다.
+- [x] Cloud Run 배포, ChatGPT 연결 안내, GitHub 초안 PR과 Actions를 갱신한다.
 - [x] `jisong-cloud-492111`에 Cloud Run 웹·API 서비스와 오디오 버킷을 구성한다.
 - [x] Haystack BM25와 Vertex 의미 임베딩을 결합한 하이브리드 RAG API를 구현한다.
 - [x] 절 번호를 제외한 장별 음성 원고와 두 가지 한국어 MP3 합성 파이프라인을 구현한다.
@@ -73,7 +73,7 @@
 - 이번 변경: ChatGPT 개발자 모드용 읽기 전용 MCP와 Qwen 혼잡 시 RAG 검색 fallback
 - 운영 검증: MCP 5개 도구, 정확 구절 RAG fallback, 브라우저·오디오 Range `206`
 - 오디오 전수 검증: Kore 1,328개·Charon 1,328개, 누락·외부 경로·메타데이터 이상 모두 0
-- 현재 진행: 작업 브랜치와 초안 PR `#1`에서 전체 변경 검토
+- 현재 진행: 초안 PR `#1`에서 전체 변경 검토, GitHub Actions `verify` 통과
 
 ## 가톨릭 성경 전환 메모
 
