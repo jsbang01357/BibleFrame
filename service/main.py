@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -11,12 +12,21 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from service.audio_catalog import manifest as audio_manifest
+from service.mcp_server import mcp
 from service.rag_service import DEFAULT_DOCUMENTS, DEFAULT_EMBEDDINGS, HybridRagService
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-app = FastAPI(title="BibleFrame API", version="1.0.0")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    async with mcp.session_manager.run():
+        yield
+
+
+app = FastAPI(title="BibleFrame API", version="1.1.0", lifespan=lifespan)
 
 
 class RagRequest(BaseModel):
@@ -38,6 +48,12 @@ def health() -> dict[str, object]:
         "haystack_passages": passage_count,
         "embeddings_ready": DEFAULT_EMBEDDINGS.exists(),
         "audio": audio_manifest(),
+        "mcp": {
+            "endpoint": "/mcp",
+            "transport": "streamable-http",
+            "tools": 5,
+            "read_only": True,
+        },
     }
 
 
@@ -54,4 +70,5 @@ async def rag(request: RagRequest) -> dict[str, object]:
         raise HTTPException(status_code=503, detail=f"RAG 검색을 완료하지 못했습니다: {error}") from error
 
 
+app.router.routes.extend(mcp.streamable_http_app().routes)
 app.mount("/", StaticFiles(directory=SITE, html=True), name="site")

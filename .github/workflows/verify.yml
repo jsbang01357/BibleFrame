@@ -37,6 +37,7 @@ jobs:
       - run: python3 scripts/test_haystack_export.py
       - run: python3 scripts/test_haystack_embeddings.py
       - run: HAYSTACK_TELEMETRY_ENABLED=False python3 scripts/test_rag_service.py
+      - run: HAYSTACK_TELEMETRY_ENABLED=False python3 scripts/test_mcp_server.py
       - run: python3 scripts/test_audio_pipeline.py
       - run: python3 scripts/test_downloads.py
       - run: node scripts/test_search.mjs

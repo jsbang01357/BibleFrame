@@ -221,8 +221,21 @@ class HybridRagService:
             f'[{source["index"]}] {source["reference"]}\n{source["content"]}' for source in sources
         )
         user_prompt = f"질문: {query}\n\n근거 본문:\n{context}\n\n한국어로 간결하고 따뜻하게 답하세요."
+        try:
+            generated = self.generator.generate(SYSTEM_PROMPT, user_prompt)
+        except Exception:
+            references = ", ".join(source["reference"] for source in sources[:3])
+            return {
+                "answer": (
+                    "답변 생성 모델이 잠시 혼잡합니다. "
+                    f"검색된 관련 본문 {references} 등을 먼저 직접 확인해 주세요."
+                ),
+                "sources": sources,
+                "mode": "hybrid-fallback" if self.pipeline else "bm25-fallback",
+                "warning": "생성 모델을 사용할 수 없어 검색 근거만 표시합니다.",
+            }
         return {
-            "answer": self.generator.generate(SYSTEM_PROMPT, user_prompt),
+            "answer": generated,
             "sources": sources,
             "mode": "hybrid" if self.pipeline else "bm25",
         }

@@ -25,6 +25,11 @@ class FakeGenerator:
         return "사랑의 근거 본문을 찾았습니다. [1]"
 
 
+class FailingGenerator:
+    def generate(self, system_prompt: str, user_prompt: str) -> str:
+        raise RuntimeError("temporary model quota")
+
+
 def main() -> None:
     docs = [
         {"id": "love", "content": "하느님께서는 세상을 사랑하셨다.", "meta": {
@@ -53,6 +58,10 @@ def main() -> None:
         )
         result = service.answer("사랑에 관한 말씀", 2)
         direct_result = service.answer("요 3:16", 2)
+        fallback_service = HybridRagService(
+            docs_path, embeddings_path, embedder=FakeEmbedder(), generator=FailingGenerator(),
+        )
+        fallback_result = fallback_service.answer("사랑에 관한 말씀", 2)
     assert service.embeddings_ready is True
     assert result["mode"] == "hybrid"
     assert result["sources"][0]["id"] == "love"
@@ -65,6 +74,9 @@ def main() -> None:
     assert direct_result["sources"][0]["reference"] == "요한 복음서 3장 16절"
     assert direct_result["sources"][0]["content"] == "하느님께서는 세상을 사랑하셨다."
     assert direct_result["sources"][0]["reader_url"].endswith("book=JHN&chapter=3&verse=16")
+    assert fallback_result["mode"] == "hybrid-fallback"
+    assert fallback_result["sources"][0]["id"] == "love"
+    assert "검색 근거만 표시" in fallback_result["warning"]
     print("OK: Haystack BM25 + 의미 검색 + Qwen 인용 응답 경로 검증 완료")
 
 

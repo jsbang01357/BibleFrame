@@ -20,6 +20,7 @@
 - 이전 장·다음 장 이동 및 공유 가능한 읽기 URL
 - 검색 결과 링크 복사와 FAQ 화면
 - Haystack BM25 + Vertex 다국어 임베딩 + Qwen3-Next 80B 근거 인용 답변
+- ChatGPT 개발자 모드에서 연결하는 공개 읽기 전용 Streamable HTTP MCP
 - 범용 장 단위·소청크 RAG JSONL, Haystack 네이티브 문서와 업로드용 ZIP 재생성
 - TXT·JSON·JSONL·Word·PDF·RAG 전체 본문 다운로드
 - 73권 자동 목차·PDF 책갈피와 절마다 새 줄로 시작하는 PDF 읽기본
@@ -68,6 +69,7 @@ node scripts/test_search.mjs
 python3 scripts/test_haystack_export.py
 python3 scripts/test_haystack_embeddings.py
 HAYSTACK_TELEMETRY_ENABLED=False python3 scripts/test_rag_service.py
+HAYSTACK_TELEMETRY_ENABLED=False python3 scripts/test_mcp_server.py
 python3 scripts/test_audio_pipeline.py
 node scripts/test_web_runtime.mjs
 python3 -m http.server 8000 --directory site
@@ -101,6 +103,7 @@ python3 scripts/build_haystack_embeddings.py
 ## GCP 운영 구조
 
 - Cloud Run `bibleframe` (`asia-northeast1`): FastAPI, 정적 사이트, Haystack RAG
+- Streamable HTTP MCP `https://bibleframe.jisong.dev/mcp`: ChatGPT용 읽기 전용 성경 도구
 - Vertex AI: 질의 임베딩과 Qwen3-Next 80B 근거 답변
 - Cloud Run Job `bibleframe-audio`: 두 음성 × 1,328장 병렬 합성
 - Cloud Storage `bibleframe-audio-jisong-cloud-492111`: 공개 읽기 전용 MP3와 Range 스트리밍
@@ -110,6 +113,17 @@ Cloud Run은 최소 인스턴스 0으로 두고, 검색 API와 음성 생성에 
 사용합니다. 오디오 Job은 Chirp 3의 global 엔드포인트를 사용하고, 일시적인 서버 오류에는
 조각 단위 지수 백오프를 적용합니다. 이미 존재하는 객체는 건너뛰므로 중단 뒤에도 안전하게
 누락분만 재실행할 수 있습니다.
+
+## ChatGPT 플러그인·MCP
+
+ChatGPT 개발자 모드에서는 `https://bibleframe.jisong.dev/mcp`를 원격 MCP 서버로
+추가합니다. 표준 `search`·`fetch`, 한 장 읽기, 무작위 말씀, 절 번호를 읽지 않는 장별
+오디오 조회까지 다섯 도구를 제공합니다. 모든 도구는 공개 데이터 조회만 수행하며 사용자
+데이터를 저장하지 않습니다.
+
+ChatGPT 자체가 검색 근거로 답변하므로 MCP는 Qwen 답변 모델을 다시 호출하지 않습니다.
+웹사이트의 기존 Haystack·Vertex·Qwen RAG API는 그대로 유지합니다. 연결 절차와 평가
+질의는 `docs/chatgpt-plugin.md`에 정리했습니다.
 
 ## 배포
 
