@@ -1,5 +1,26 @@
 # BibleFrame
 
+[공개 사이트 열기](https://bibleframe.jisong.dev/) · [다른 프로젝트 보기](https://jisong.dev/projects/?github=1)
+
+**사용 예시**
+
+요한복음 3:16 → 구절 위치 → 앞뒤 문맥 읽기
+
+**자료 출처**
+
+eBible.org의 Korean Bible 1910 공개 배포본입니다. 이 저장소의 66권 검색판과 웹에서 제공하는 WEB-C 73권 한국어 기계번역판은 데이터가 다릅니다.
+
+<details>
+<summary>로컬에서 실행하기</summary>
+
+저장소 루트에서 아래 명령을 실행한 다음 [로컬 화면](http://127.0.0.1:8000/)을 엽니다.
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+</details>
+
 `bibleframe.jisong.dev`에서 운영할 한국어 성경 검색·RAG 프로젝트입니다.
 
 의료정책 검색기 `RIHP_RAG`의 재생성 가능한 정적 검색 구조를 계승하되, 성경 본문과
@@ -49,8 +70,7 @@ python3 -m http.server 8000 --directory site
 
 ## 배포
 
-Cloudflare Pages 프로젝트 이름은 `bibleframe`, 운영 주소는
-`https://bibleframe.jisong.dev`를 사용합니다.
+아래는 정적 검색판의 Cloudflare Pages 배포 예시입니다. 공개 앱과 수록 범위가 다르므로 대상 프로젝트를 먼저 확인하세요.
 
 ```bash
 npx wrangler pages deploy site --project-name bibleframe --branch main
