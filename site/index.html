@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#191713" />
     <title>BibleFrame · 성경 말씀 탐색기</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23191713'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='%23dfbd82' font-family='serif'%3EB%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./styles.css?v=20261223-jds-1" />
-    <script type="module" src="./app.js?v=20260714-gcp-rag-audio-1"></script>
+    <link rel="stylesheet" href="./styles.css?v=20261223-search-1" />
+    <script type="module" src="./app.js?v=20261223-search-1"></script>
   </head>
   <body>
     <a class="j-skip" href="#main">본문으로 건너뛰기</a>
@@ -19,7 +19,7 @@
           <span><strong>BibleFrame</strong><small>성경 말씀 탐색기</small></span>
         </a>
         <nav class="side-nav" aria-label="주요 기능">
-          <button class="active" type="button" data-view="search" aria-current="page"><span>01</span>RAG 검색</button>
+          <button class="active" type="button" data-view="search" aria-current="page"><span>01</span>말씀 검색</button>
           <button type="button" data-view="reader"><span>02</span>성경 브라우저</button>
           <button type="button" data-view="downloads"><span>03</span>다운로드</button>
           <button type="button" data-view="faq"><span>04</span>FAQ</button>
@@ -77,12 +77,11 @@
               </div>
               <section id="ragAnswer" class="rag-answer" aria-labelledby="ragAnswerTitle" hidden>
                 <div class="rag-answer-head">
-                  <div><span>HAYSTACK HYBRID RAG</span><h3 id="ragAnswerTitle">말씀 길잡이</h3></div>
+                  <div><span>HAYSTACK HYBRID SEARCH</span><h3 id="ragAnswerTitle">말씀 길잡이</h3></div>
                   <p id="ragMode">BM25 + Vertex 의미 검색</p>
                 </div>
                 <p id="ragStatus" class="rag-status" aria-live="polite"></p>
-                <div id="ragText" class="rag-text"></div>
-                <div id="ragSources" class="rag-sources" aria-label="RAG 근거 본문"></div>
+                <div id="ragSources" class="rag-sources" aria-label="관련 본문"></div>
               </section>
               <div class="result-summary"><p id="resultStatus" aria-live="polite">성경 데이터를 불러오는 중입니다.</p><button id="clearButton" type="button" hidden>초기화</button></div>
               <div id="results" class="results" aria-live="polite"></div>
@@ -109,9 +108,9 @@
               <div class="font-controls" aria-label="본문 글자 크기">
                 <span>글자 크기</span>
                 <div>
-                  <button id="fontDecrease" type="button" aria-label="글자 작게">가−</button>
-                  <button id="fontReset" type="button" aria-label="글자 크기 기본으로"><output id="fontScale">100%</output></button>
-                  <button id="fontIncrease" type="button" aria-label="글자 크게">가＋</button>
+                  <button id="fontDecrease" type="button" aria-label="가− 글자 작게">가−</button>
+                  <button id="fontReset" type="button" title="글자 크기 기본으로"><output id="fontScale">100%</output></button>
+                  <button id="fontIncrease" type="button" aria-label="가＋ 글자 크게">가＋</button>
                 </div>
               </div>
             </div>
@@ -215,7 +214,7 @@
             <div class="faq-list">
               <details open><summary>어떤 성경 번역을 사용하나요?</summary><p>eBible.org가 Public Domain으로 제공하는 World English Bible (Catholic) 73권을 Vertex AI의 Qwen3-Next-80B-A3B-Instruct로 새로 번역하고, 같은 모델로 영어 원문과 다시 대조한 비공인 한국어 기계 번역 초안입니다.</p></details>
               <details><summary>정말 오픈소스로 쓸 수 있나요?</summary><p>네. 영어 원문은 Public Domain이고, BibleFrame 한국어 본문과 데이터는 CC0 1.0, 사이트와 빌드 코드는 MIT로 공개합니다. 복사·수정·재배포할 수 있지만 기계 번역의 정확성이나 전례·교리 적합성을 보증하지 않습니다.</p></details>
-              <details><summary>검색어가 서버에 저장되나요?</summary><p>정확한 구절 검색과 성경 읽기는 브라우저 안에서 처리됩니다. 말씀 길잡이를 요청하면 질문이 GCP의 Haystack 검색 API와 Qwen 모델로 전송되지만 별도 사용자 계정이나 검색 기록 기능은 두지 않습니다.</p></details>
+              <details><summary>검색어가 서버에 저장되나요?</summary><p>정확한 구절 검색과 성경 읽기는 브라우저 안에서 처리됩니다. 말씀 길잡이를 요청하면 질문이 GCP의 Haystack 검색 API로 전송되지만 별도 사용자 계정이나 검색 기록 기능은 두지 않습니다.</p></details>
               <details><summary>RAG ZIP은 어디에 쓰나요?</summary><p>장 단위·소청크 JSONL 본문과 Haystack 예제를 ChatGPT 프로젝트나 벡터 데이터베이스 등에 넣어 개인용 성경 질의 시스템을 만들 때 사용할 수 있습니다. 웹 검색은 BM25와 Vertex 다국어 임베딩을 결합합니다.</p></details>
               <details><summary>글자를 더 크게 볼 수 있나요?</summary><p>성경 브라우저 상단의 ‘가−’, 퍼센트, ‘가＋’ 버튼으로 본문 크기를 조절할 수 있습니다. 선택한 크기는 이 기기에 기억됩니다.</p></details>
               <details><summary>목소리로 성경을 들을 수 있나요?</summary><p>성경 브라우저의 ‘말씀 듣기’에서 GCP Chirp 3 HD의 여성·남성 장별 MP3 또는 기기 음성을 고를 수 있습니다. MP3에는 절 번호를 넣지 않았고, 취침 타이머와 다음 장 자동재생을 지원합니다.</p></details>

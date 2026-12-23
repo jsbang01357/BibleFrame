@@ -61,7 +61,7 @@ deploy_service() {
     --image "$IMAGE" --service-account "$runtime_sa" --allow-unauthenticated \
     --cpu 1 --memory 1Gi --concurrency 40 --timeout 180s \
     --min 0 --max 5 --min-instances 0 --max-instances 5 \
-    --set-env-vars="GOOGLE_CLOUD_PROJECT=${PROJECT_ID},PUBLIC_BASE_URL=https://bibleframe.jisong.dev,AUDIO_BUCKET=${BUCKET},RAG_GENERATION_ENABLED=true,VERTEX_EMBEDDING_LOCATION=us-central1,VERTEX_EMBEDDING_MODEL=text-multilingual-embedding-002,VERTEX_EMBEDDING_DIMENSIONS=256"
+    --set-env-vars="GOOGLE_CLOUD_PROJECT=${PROJECT_ID},PUBLIC_BASE_URL=https://bibleframe.jisong.dev,AUDIO_BUCKET=${BUCKET},VERTEX_EMBEDDING_LOCATION=us-central1,VERTEX_EMBEDDING_MODEL=text-multilingual-embedding-002,VERTEX_EMBEDDING_DIMENSIONS=256"
 }
 
 deploy_job() {

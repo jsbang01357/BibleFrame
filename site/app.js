@@ -15,7 +15,7 @@ const el = {
   form: document.querySelector("#searchForm"), input: document.querySelector("#searchInput"),
   lucky: document.querySelector("#luckyButton"),
   ragAnswer: document.querySelector("#ragAnswer"), ragStatus: document.querySelector("#ragStatus"),
-  ragText: document.querySelector("#ragText"), ragSources: document.querySelector("#ragSources"),
+  ragSources: document.querySelector("#ragSources"),
   ragMode: document.querySelector("#ragMode"),
   status: document.querySelector("#resultStatus"), results: document.querySelector("#results"),
   resultsTitle: document.querySelector("#resultsTitle"), clear: document.querySelector("#clearButton"),
@@ -58,7 +58,7 @@ function resultCard(item, terms) {
   const reference = `${item.book} ${item.chapter}:${item.verse}`;
   return `<article class="verse-card" id="${escapeHtml(item.id)}">
     <div class="verse-meta"><span>${item.testament === "old" ? "구약" : "신약"}</span><span>${escapeHtml(item.code)}</span></div>
-    <button class="verse-open" type="button" data-open-verse data-code="${escapeHtml(item.code)}" data-chapter="${item.chapter}" data-verse="${item.verse}" aria-label="${escapeHtml(reference)} 성경 브라우저에서 읽기">
+    <button class="verse-open" type="button" data-open-verse data-code="${escapeHtml(item.code)}" data-chapter="${item.chapter}" data-verse="${item.verse}">
       <h3>${highlight(reference, terms)}</h3>
       <p>${highlight(item.text, terms)}</p>
       <span class="read-more">성경 브라우저에서 읽기 <span aria-hidden="true">→</span></span>
@@ -101,39 +101,37 @@ function updateUrl(values, mode = "replace") {
 
 function setQuery(value, updateAddress = true) {
   const nextQuery = value.trim();
-  if (nextQuery !== state.query) clearRagAnswer();
+  if (nextQuery !== state.query) clearPassages();
   state.query = nextQuery;
   el.input.value = value;
   if (updateAddress) updateUrl({ q: state.query || null });
   renderSearch();
 }
 
-function clearRagAnswer() {
+function clearPassages() {
   state.ragRequestId += 1;
   el.ragAnswer.hidden = true;
   el.ragStatus.textContent = "";
-  el.ragText.textContent = "";
   el.ragSources.replaceChildren();
 }
 
-function renderRagAnswer(payload) {
+function renderPassages(payload) {
   el.ragMode.textContent = payload.mode === "hybrid" ? "BM25 + Vertex 의미 검색" : "BM25 검색";
-  el.ragStatus.textContent = "비공인 기계 번역 초안에 근거한 AI 답변입니다.";
-  el.ragText.innerHTML = escapeHtml(payload.answer || "답변을 만들지 못했습니다.").replaceAll("\n", "<br />");
+  const count = payload.sources?.length || 0;
+  el.ragStatus.textContent = count ? `관련된 본문 ${count}곳을 찾았어요.` : "관련된 성경 본문을 찾지 못했어요.";
   el.ragSources.innerHTML = (payload.sources || []).map((source) => `
     <button type="button" data-rag-source data-code="${escapeHtml(source.book_code)}" data-chapter="${source.chapter}" data-verse="${source.verse_start}">
       <span>[${source.index}]</span><strong>${escapeHtml(source.reference)}</strong><small>성경 브라우저에서 읽기 →</small>
     </button>`).join("");
 }
 
-async function requestRagAnswer(query) {
+async function requestPassages(query) {
   const trimmed = query.trim();
-  if (trimmed.length < 2) { clearRagAnswer(); return; }
+  if (trimmed.length < 2) { clearPassages(); return; }
   const requestId = ++state.ragRequestId;
   el.ragAnswer.hidden = false;
   el.ragMode.textContent = "BM25 + Vertex 의미 검색";
-  el.ragStatus.textContent = "관련 본문을 찾고 답변을 만들고 있어요…";
-  el.ragText.textContent = "";
+  el.ragStatus.textContent = "관련 본문을 찾고 있어요…";
   el.ragSources.replaceChildren();
   try {
     const response = await fetch("/api/rag", {
@@ -144,11 +142,10 @@ async function requestRagAnswer(query) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
     if (requestId !== state.ragRequestId) return;
-    renderRagAnswer(payload);
+    renderPassages(payload);
   } catch {
     if (requestId !== state.ragRequestId) return;
     el.ragStatus.textContent = "말씀 길잡이에 잠시 연결하지 못했어요. 아래 정확한 구절 검색은 그대로 사용할 수 있습니다.";
-    el.ragText.textContent = "";
   }
 }
 
@@ -528,7 +525,7 @@ el.form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!composing) {
     setQuery(el.input.value);
-    requestRagAnswer(el.input.value);
+    requestPassages(el.input.value);
     scrollToResults();
   }
 });
@@ -539,11 +536,11 @@ el.input.addEventListener("input", (event) => { if (composing || event.isComposi
 el.input.addEventListener("keydown", (event) => { if (event.key === "Enter" && !composing && !event.isComposing) { event.preventDefault(); el.form.requestSubmit(); } });
 el.testament.addEventListener("change", () => { state.testament = el.testament.value; if (state.book) { const book = state.books.find((item) => item.code === state.book); if (book?.testament !== state.testament && state.testament) { state.book = ""; el.book.value = ""; } } renderSearch(); });
 el.book.addEventListener("change", () => { state.book = el.book.value; const book = state.books.find((item) => item.code === state.book); if (book) { state.testament = book.testament; el.testament.value = book.testament; } renderSearch(); });
-el.clear.addEventListener("click", () => { state.testament = ""; state.book = ""; el.testament.value = ""; el.book.value = ""; setQuery(""); clearRagAnswer(); });
+el.clear.addEventListener("click", () => { state.testament = ""; state.book = ""; el.testament.value = ""; el.book.value = ""; setQuery(""); clearPassages(); });
 document.querySelectorAll("[data-query]").forEach((button) => button.addEventListener("click", () => {
   const query = button.dataset.query || "";
   setQuery(query);
-  requestRagAnswer(query);
+  requestPassages(query);
   scrollToResults();
 }));
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {

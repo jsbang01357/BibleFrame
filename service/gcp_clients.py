@@ -1,4 +1,4 @@
-"""Cloud Run의 ADC를 사용하는 Vertex AI JSON 클라이언트."""
+"""Cloud Run ADC를 사용하는 Vertex AI 임베딩 클라이언트."""
 
 from __future__ import annotations
 
@@ -54,41 +54,3 @@ class VertexEmbeddingClient:
 
     def embed_query(self, text: str) -> list[float]:
         return self.embed_many([text], "RETRIEVAL_QUERY")[0]
-
-
-class QwenMaaSGenerator:
-    MODEL_ID = "qwen/qwen3-next-80b-a3b-instruct-maas"
-
-    def __init__(self, project: str | None = None, session: Any | None = None) -> None:
-        credentials, detected_project = google.auth.default(scopes=[CLOUD_PLATFORM_SCOPE])
-        self.project = project or os.getenv("GOOGLE_CLOUD_PROJECT") or detected_project
-        if not self.project:
-            raise RuntimeError("GOOGLE_CLOUD_PROJECT를 확인할 수 없습니다.")
-        self.session = session or AuthorizedSession(credentials)
-        self.url = (
-            f"https://aiplatform.googleapis.com/v1/projects/{self.project}/locations/global"
-            "/endpoints/openapi/chat/completions"
-        )
-
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        response = self.session.post(
-            self.url,
-            json={
-                "model": self.MODEL_ID,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "temperature": 0.1,
-                "max_tokens": 900,
-            },
-            timeout=120,
-        )
-        response.raise_for_status()
-        choices = response.json().get("choices", [])
-        if not choices:
-            raise RuntimeError("Qwen 응답에 choices가 없습니다.")
-        content = choices[0].get("message", {}).get("content")
-        if not isinstance(content, str) or not content.strip():
-            raise RuntimeError("Qwen 응답 본문이 없습니다.")
-        return content.strip()

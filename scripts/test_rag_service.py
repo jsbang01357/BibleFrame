@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""네트워크 없이 Haystack 하이브리드 파이프라인과 인용을 검사한다."""
+"""네트워크 없이 Haystack 하이브리드 파이프라인과 출처를 검사한다."""
 
 from __future__ import annotations
 
@@ -17,17 +17,6 @@ from service.rag_service import HybridRagService, load_reference_catalog, parse_
 class FakeEmbedder:
     def embed_query(self, text: str) -> list[float]:
         return [1.0, 0.0, 0.0] if "사랑" in text else [0.0, 1.0, 0.0]
-
-
-class FakeGenerator:
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        assert "[1]" in user_prompt
-        return "사랑의 근거 본문을 찾았습니다. [1]"
-
-
-class FailingGenerator:
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        raise RuntimeError("temporary model quota")
 
 
 def main() -> None:
@@ -54,19 +43,15 @@ def main() -> None:
             "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in embeddings), encoding="utf-8",
         )
         service = HybridRagService(
-            docs_path, embeddings_path, embedder=FakeEmbedder(), generator=FakeGenerator(),
+            docs_path, embeddings_path, embedder=FakeEmbedder(),
         )
-        result = service.answer("사랑에 관한 말씀", 2)
-        direct_result = service.answer("요 3:16", 2)
-        fallback_service = HybridRagService(
-            docs_path, embeddings_path, embedder=FakeEmbedder(), generator=FailingGenerator(),
-        )
-        fallback_result = fallback_service.answer("사랑에 관한 말씀", 2)
+        result = service.search("사랑에 관한 말씀", 2)
+        direct_result = service.search("요 3:16", 2)
     assert service.embeddings_ready is True
     assert result["mode"] == "hybrid"
     assert result["sources"][0]["id"] == "love"
     assert result["sources"][0]["reader_url"].endswith("book=JHN&chapter=3&verse=16")
-    assert "[1]" in result["answer"]
+    assert set(result) == {"sources", "mode"}
     aliases, _ = load_reference_catalog(ROOT / "site" / "bible.json")
     assert parse_reference("요 3:16", aliases) == ("JHN", 3, 16)
     assert parse_reference("요한복음 3장 16절", aliases) == ("JHN", 3, 16)
@@ -74,10 +59,7 @@ def main() -> None:
     assert direct_result["sources"][0]["reference"] == "요한 복음서 3장 16절"
     assert direct_result["sources"][0]["content"] == "하느님께서는 세상을 사랑하셨다."
     assert direct_result["sources"][0]["reader_url"].endswith("book=JHN&chapter=3&verse=16")
-    assert fallback_result["mode"] == "hybrid-fallback"
-    assert fallback_result["sources"][0]["id"] == "love"
-    assert "검색 근거만 표시" in fallback_result["warning"]
-    print("OK: Haystack BM25 + 의미 검색 + Qwen 인용 응답 경로 검증 완료")
+    print("OK: Haystack BM25 + 의미 검색 + 본문 출처 검증 완료")
 
 
 if __name__ == "__main__":

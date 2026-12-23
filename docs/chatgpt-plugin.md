@@ -35,8 +35,8 @@ BibleFrame은 ChatGPT 개발자 모드에서 추가할 수 있는 공개 Streama
 | `get_chapter_audio` | Kore·Charon 장별 MP3와 읽기 링크 조회 | 없음 |
 
 `search`와 `fetch`는 ChatGPT 지식 검색 호환 형태를 사용한다. ChatGPT가 가져온 본문을
-바탕으로 답하므로 Qwen을 다시 호출하지 않아 이중 모델 비용과 지연을 피한다. 웹사이트의
-`/api/rag`는 기존 Haystack 하이브리드 검색과 Qwen 답변을 계속 제공한다.
+바탕으로 답한다. 웹사이트의 `/api/rag`는 AI 답변 없이 Haystack 하이브리드 검색으로 찾은
+관련 본문만 제공한다.
 
 ## 평가 질의
 
