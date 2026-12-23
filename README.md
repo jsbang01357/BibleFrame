@@ -19,7 +19,7 @@
 - 15~60분 취침 타이머와 다음 장 자동재생
 - 이전 장·다음 장 이동 및 공유 가능한 읽기 URL
 - 검색 결과 링크 복사와 FAQ 화면
-- Haystack BM25 + Vertex 다국어 임베딩 + Qwen3-Next 80B 근거 인용 답변
+- Haystack BM25 + Vertex 다국어 임베딩으로 관련 본문 검색
 - ChatGPT 개발자 모드에서 연결하는 공개 읽기 전용 Streamable HTTP MCP
 - 범용 장 단위·소청크 RAG JSONL, Haystack 네이티브 문서와 업로드용 ZIP 재생성
 - TXT·JSON·JSONL·Word·PDF·RAG 전체 본문 다운로드
@@ -104,7 +104,7 @@ python3 scripts/build_haystack_embeddings.py
 
 - Cloud Run `bibleframe` (`asia-northeast1`): FastAPI, 정적 사이트, Haystack RAG
 - Streamable HTTP MCP `https://bibleframe.jisong.dev/mcp`: ChatGPT용 읽기 전용 성경 도구
-- Vertex AI: 질의 임베딩과 Qwen3-Next 80B 근거 답변
+- Vertex AI: 질의 임베딩
 - Cloud Run Job `bibleframe-audio`: 두 음성 × 1,328장 병렬 합성
 - Cloud Storage `bibleframe-audio-jisong-cloud-492111`: 공개 읽기 전용 MP3와 Range 스트리밍
 - Artifact Registry `bibleframe`: 웹/API와 오디오 Job이 함께 쓰는 컨테이너
@@ -121,8 +121,8 @@ ChatGPT 개발자 모드에서는 `https://bibleframe.jisong.dev/mcp`를 원격 
 오디오 조회까지 다섯 도구를 제공합니다. 모든 도구는 공개 데이터 조회만 수행하며 사용자
 데이터를 저장하지 않습니다.
 
-ChatGPT 자체가 검색 근거로 답변하므로 MCP는 Qwen 답변 모델을 다시 호출하지 않습니다.
-웹사이트의 기존 Haystack·Vertex·Qwen RAG API는 그대로 유지합니다. 연결 절차와 평가
+MCP는 검색 근거만 돌려주고 답변은 ChatGPT가 씁니다. 웹사이트의 `/api/rag`도 AI 답변 없이
+관련 본문만 돌려줍니다. 연결 절차와 평가
 질의는 `docs/chatgpt-plugin.md`에 정리했습니다.
 
 ## 배포

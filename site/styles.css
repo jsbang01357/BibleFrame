@@ -83,8 +83,7 @@ main { max-width:1200px; margin:auto; padding:28px 28px 70px; }
 .rag-answer-head h3 { margin:8px 0 0; font:700 27px "Noto Serif KR",serif; }
 .rag-answer-head > p { margin:0; color:#b9ad9b; font-size:12px; }
 .rag-status { margin:22px 0 0; color:#b9ad9b; font-size:13px; }
-.rag-text { margin-top:14px; font:400 17px/1.9 "Noto Serif KR",serif; word-break:keep-all; }
-.rag-sources { margin-top:24px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.rag-sources { margin-top:18px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
 .rag-sources button { min-height:86px; padding:14px 15px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; color:#f0e7d8; border:1px solid #5d5243; border-radius:11px; background:rgba(255,255,255,.035); text-align:left; cursor:pointer; }
 .rag-sources button:hover { border-color:#d3ab6d; background:rgba(255,255,255,.07); }
 .rag-sources span { grid-row:1/3; color:#d3ab6d; font-weight:800; }

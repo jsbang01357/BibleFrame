@@ -65,9 +65,9 @@ def get_audio_manifest() -> dict[str, object]:
 @app.post("/api/rag")
 async def rag(request: RagRequest) -> dict[str, object]:
     try:
-        return await run_in_threadpool(rag_service().answer, request.query.strip(), request.top_k)
+        return await run_in_threadpool(rag_service().search, request.query.strip(), request.top_k)
     except Exception as error:
-        raise HTTPException(status_code=503, detail=f"RAG 검색을 완료하지 못했습니다: {error}") from error
+        raise HTTPException(status_code=503, detail=f"본문 검색을 완료하지 못했습니다: {error}") from error
 
 
 app.router.routes.extend(mcp.streamable_http_app().routes)

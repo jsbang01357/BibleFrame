@@ -161,10 +161,10 @@ class BibleMcpCatalog:
 
 
 class PassageSearch:
-    """Qwen·Vertex 호출 없이 Haystack BM25 passage만 검색한다."""
+    """Vertex 호출 없이 Haystack BM25 passage만 검색한다."""
 
     def __init__(self) -> None:
-        self.service = HybridRagService(embeddings_path=None, generation_enabled=False)
+        self.service = HybridRagService(embeddings_path=None)
         self.documents_by_id = {str(document.id): document for document in self.service.documents}
 
     def search(self, query: str) -> list[dict[str, str]]:

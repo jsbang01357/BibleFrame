@@ -13,4 +13,8 @@ for (const marker of ["fetch(\"/api/rag\"", "fetch(\"/api/audio/manifest\"", "cl
 assert.ok(app.includes("String(state.readerChapter).padStart(3, \"0\")"));
 assert.ok(html.includes("절 번호 없는 장별 MP3"));
 
-console.log("OK: Haystack RAG 화면 · 근거 이동 · GCP 장별 MP3 스트리밍 연결 검증 완료");
+for (const removed of ["AI 답변", "ragText"]) {
+  assert.ok(!html.includes(removed) && !app.includes(removed), `AI 답변 흔적: ${removed}`);
+}
+
+console.log("OK: Haystack 본문 검색 화면 · 근거 이동 · GCP 장별 MP3 스트리밍 연결 검증 완료");
