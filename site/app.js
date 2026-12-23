@@ -58,7 +58,7 @@ function resultCard(item, terms) {
   const reference = `${item.book} ${item.chapter}:${item.verse}`;
   return `<article class="verse-card" id="${escapeHtml(item.id)}">
     <div class="verse-meta"><span>${item.testament === "old" ? "구약" : "신약"}</span><span>${escapeHtml(item.code)}</span></div>
-    <button class="verse-open" type="button" data-open-verse data-code="${escapeHtml(item.code)}" data-chapter="${item.chapter}" data-verse="${item.verse}" aria-label="${escapeHtml(reference)} 성경 브라우저에서 읽기">
+    <button class="verse-open" type="button" data-open-verse data-code="${escapeHtml(item.code)}" data-chapter="${item.chapter}" data-verse="${item.verse}">
       <h3>${highlight(reference, terms)}</h3>
       <p>${highlight(item.text, terms)}</p>
       <span class="read-more">성경 브라우저에서 읽기 <span aria-hidden="true">→</span></span>
